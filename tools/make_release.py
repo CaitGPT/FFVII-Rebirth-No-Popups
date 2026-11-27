@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAKS = "End/Content/Paks/~mods"
 UE4SS = "End/Binaries/Win64/ue4ss/Mods/NoPopups"
 # The UE4SS files that ship. The other scripts in ue4ss/NoPopups/Scripts are development work, off by default.
-SCRIPTS = ["main.lua", "boss_start.lua", "repair.lua"]
+SCRIPTS = ["main.lua", "game_thread_gate.lua", "boss_start.lua", "repair.lua"]
 SETTINGS = """# No Popups, UE4SS side. 1 turns a switch on, 0 off.
 
 # The region boss fights (Classified Intel) are started from the world intel panel, which the pak hides. This shows
