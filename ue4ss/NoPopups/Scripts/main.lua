@@ -9,8 +9,6 @@
 -- The hook follows Junon Colosseum's, which runs at load every day: an empty pre-callback, the work after the call.
 -- (A first version also hooked UMG.UserWidget:AddToViewport, in the pre-callback, and crashed every start-up.)
 
-pcall(ExecuteInGameThread, function() end)
-
 local MOD_DIR = package.path:match("([^;]*[\\/]NoPopups[\\/])[Ss]cripts[\\/]%?%.lua")
     or (debug.getinfo(1, "S").source:match("^@(.*[\\/])[Ss]cripts[\\/]")) or ""
 
@@ -37,6 +35,13 @@ local function read_settings()
     return settings
 end
 
+-- No game-thread call until the game is up: one queued while mods start stops the game under Proton (2026-11-27).
+-- The gate makes this mod's first call on the game thread, when the game first possesses a pawn. Every part below
+-- queues its game-thread work through it.
+package.path = MOD_DIR .. "Scripts/?.lua;" .. package.path
+local gate = require("game_thread_gate")
+gate.start(function(line) print("[NoPopups] " .. line .. "\n") end)
+
 local settings = read_settings()
 print(string.format("[NoPopups] loaded from %s; widget logging %s\n", MOD_DIR, settings.log_widgets and "on" or "off"))
 
@@ -53,16 +58,13 @@ if settings.boss_start then
             end
             boss.trace("session", "start")
         end
-        -- Registered while mods load: UE4SS adds the game-thread callback on a mod's first ExecuteInGameThread, and
-        -- doing that in play can crash (Battle Meters).
-        pcall(ExecuteInGameThread, function() end)
         -- Ten times a second while the icon is up (the hold gauge), otherwise twice a second.
         local busy, idle = false, 0
         LoopAsync(100, function()
             idle = idle + 1
-            if busy or idle >= 5 then
+            if (busy or idle >= 5) and gate.is_ready() then
                 idle = 0
-                ExecuteInGameThread(function()
+                gate.run(function()
                     local fine, shown = pcall(boss.tick)
                     if fine then busy = shown == true
                     else busy = false; boss.trace("error", tostring(shown)) end
@@ -88,9 +90,8 @@ if settings.repair then
             log:write(string.format("%s %s %s\n", os.date("!%Y-%m-%dT%H:%M:%SZ"), key, tostring(message)))
             log:flush()
         end
-        pcall(ExecuteInGameThread, function() end)
         LoopAsync(2000, function()
-            ExecuteInGameThread(function()
+            gate.run(function()
                 local fine, err = pcall(repair.tick)
                 if not fine then repair.trace("error", tostring(err)) end
             end)
@@ -113,16 +114,13 @@ if settings.checklist then
     package.path = MOD_DIR .. "Scripts/?.lua;" .. package.path
     local ok, checklist = pcall(require, "checklist")
     if ok then
-        -- Registered while mods load: UE4SS adds the game-thread callback on a mod's
-        -- first ExecuteInGameThread, and doing that in play can crash (Battle Meters).
-        pcall(ExecuteInGameThread, function() end)
         local idle, drawing = 0, false
         LoopAsync(200, function()
             idle = idle + 1
             -- Full rate only while the panel is up; otherwise once a second.
-            if drawing or idle >= 5 then
+            if (drawing or idle >= 5) and gate.is_ready() then
                 idle = 0
-                ExecuteInGameThread(function()
+                gate.run(function()
                     local fine, shown = pcall(function()
                         return checklist.tick(os.time(), checklist.world_object())
                     end)
@@ -142,11 +140,10 @@ if settings.shrink then
     package.path = MOD_DIR .. "Scripts/?.lua;" .. package.path
     local ok, shrink = pcall(require, "shrink")
     if ok then
-        pcall(ExecuteInGameThread, function() end)
         LoopAsync(1000, function()
             local now = os.time()
-            if shrink.due(now) then
-                ExecuteInGameThread(function()
+            if gate.is_ready() and shrink.due(now) then
+                gate.run(function()
                     local fine, err = pcall(function() shrink.tick(settings) end)
                     if not fine then print("[NoPopups] shrink: " .. tostring(err)) end
                 end)
