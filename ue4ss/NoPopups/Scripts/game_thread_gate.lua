@@ -11,6 +11,7 @@
 --
 --   local gate = require("game_thread_gate")
 --   gate.start(log)                         -- in main.lua, while the mod loads (RegisterHook is safe then)
+--   gate.start(log, first)                  -- first(), optional, runs on the game thread in the first call
 --   LoopAsync(100, function()
 --       if want_work then gate.run(function() ... end) end   -- false, and nothing queued, until the game is up
 --       return false
@@ -24,20 +25,26 @@ local M = {
 local HOOK = "/Script/Engine.PlayerController:ClientRestart"
 local started, hooked, first_poll = false, false, nil
 local log = function() end
+local first = nil
+local real_egt = nil -- UE4SS's own ExecuteInGameThread, kept at start() in case a scheduler replaces the global later
 
 local function open(how)
     if M.ready then return end
     M.ready, M.how = true, how
     -- Registers UE4SS's game-thread callback for this mod. From the hook this is the game thread itself.
-    pcall(ExecuteInGameThread, function() end)
+    pcall(real_egt or ExecuteInGameThread, function()
+        if first then pcall(first) end
+    end)
     log("game thread open (" .. how .. ")")
 end
 
--- Call once from main.lua. logger(line) is optional.
-function M.start(logger)
+-- Call once from main.lua. logger(line) and on_first_call() are optional.
+function M.start(logger, on_first_call)
     if logger then log = logger end
+    if on_first_call then first = on_first_call end
     if started then return hooked end
     started = true
+    real_egt = ExecuteInGameThread
     local ok, err = pcall(RegisterHook, HOOK, function() end, function()
         if not M.ready then open("ClientRestart") end
     end)
@@ -57,7 +64,8 @@ function M.is_ready()
     return M.ready
 end
 
--- ExecuteInGameThread(fn) once the game is up; otherwise nothing is queued and it returns false.
+-- ExecuteInGameThread(fn) once the game is up (the global one, so a scheduler that replaced it still sees the call);
+-- otherwise nothing is queued and it returns false.
 function M.run(fn)
     if not M.is_ready() then return false end
     ExecuteInGameThread(fn)
