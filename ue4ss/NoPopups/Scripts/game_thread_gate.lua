@@ -7,7 +7,13 @@
 --
 -- So this mod's first call is made on the game thread, from a hook on PlayerController:ClientRestart (the game
 -- possessing a pawn: at the title screen and after every load). Until then run() queues nothing and returns false.
--- If the hook cannot be registered, the first call waits FALLBACK_S seconds of the mod's own loop instead.
+-- If the hook cannot be registered, the first call waits FALLBACK_S seconds of the mod's own loop instead. That
+-- fallback is the less safe path (the first call then comes from the async thread during play) and says so in
+-- UE4SS.log.
+--
+-- Why the hook is safe: ClientRestart runs inside ProcessEvent's original body, after that call's walk of the
+-- pre-callback list, and the first call adds to the pre list only. It is not safe if ClientRestart were ever called
+-- from inside a ProcessEvent pre-callback (such as a Lua game-thread action); we have not seen that.
 --
 --   local gate = require("game_thread_gate")
 --   gate.start(log)                         -- in main.lua, while the mod loads (RegisterHook is safe then)
@@ -35,7 +41,16 @@ local function open(how)
     pcall(real_egt or ExecuteInGameThread, function()
         if first then pcall(first) end
     end)
-    log("game thread open (" .. how .. ")")
+    if how == "fallback" then
+        -- The less safe path: this first call comes from the async loop during play, the cross-thread registration
+        -- the hook is there to avoid (2026-11-02). Said in UE4SS.log whatever the mod's own logging does.
+        local warning = "WARNING: game thread opened by the " .. M.FALLBACK_S .. " s fallback, from the async loop, not " ..
+            "the game thread (no ClientRestart hook)"
+        print("[game_thread_gate] " .. warning .. "\n")
+        log(warning)
+    else
+        log("game thread open (" .. how .. ")")
+    end
 end
 
 -- Call once from main.lua. logger(line) and on_first_call() are optional.
@@ -49,7 +64,12 @@ function M.start(logger, on_first_call)
         if not M.ready then open("ClientRestart") end
     end)
     hooked = ok
-    if not ok then log("game thread gate: no ClientRestart hook (" .. tostring(err) .. "); waiting " .. M.FALLBACK_S .. " s") end
+    if not ok then
+        local warning = "WARNING: no ClientRestart hook (" .. tostring(err) .. "); the first game-thread call waits " ..
+            M.FALLBACK_S .. " s and then comes from the async loop"
+        print("[game_thread_gate] " .. warning .. "\n")
+        log(warning)
+    end
     return ok
 end
 
