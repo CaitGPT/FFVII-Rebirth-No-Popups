@@ -200,10 +200,14 @@ namespace NoPopups::Patches
         const uintptr_t data = uintptr_t(cave) + 0x40;
         *reinterpret_cast<int64_t*>(data) = -1;   // matches no row until the name is known
         intel_blueprint = reinterpret_cast<volatile int64_t*>(data);
+        // The caller tests r8 before the read and uses those flags after it (cmovne rax,r8 right after the read), so the
+        // check keeps the flags as they were: without pushfq/popfq an ordinary fight with r8 null took rax = 0 and the
+        // game crashed reading [0] (live 2026-12-09: frozen battle, then the game gone, at Grasslands mob camps).
         uint8_t c[64];
         size_t n = 0;
         auto put = [&](std::initializer_list<uint8_t> b) { for (uint8_t x : b) c[n++] = x; };
         auto put32 = [&](int32_t v) { memcpy(c + n, &v, 4); n += 4; };
+        put({0x9C});                                           // pushfq                     (the caller's flags)
         put({0x50});                                           // push rax
         put({0x49, 0x8B, 0x81}); put32(int32_t(RowBlueprint)); // mov rax,[r9+RowBlueprint]   (row's blueprint FName)
         put({0x48, 0x3B, 0x05}); put32(int32_t(data - (uintptr_t(cave) + n + 4)));   // cmp rax,[rip+data]
@@ -211,6 +215,7 @@ namespace NoPopups::Patches
         for (uint8_t x : PoseRead) c[n++] = x;                 // mov r9,[r9+0x104]          (the original read)
         put({0x75, 0x03});                                     // jne +3
         put({0x4D, 0x31, 0xC9});                               // xor r9,r9                  (Intel territory: no pose)
+        put({0x9D});                                           // popfq                      (the caller's flags back)
         put({0xE9}); put32(int32_t((read + sizeof(PoseRead)) - (uintptr_t(cave) + n + 4)));   // jmp back
         memcpy(cave, c, n);
         FlushInstructionCache(GetCurrentProcess(), cave, n);
@@ -292,8 +297,9 @@ namespace NoPopups::Patches
         return -1;
     }
 
-    // Find every pattern, apply every piece it can, and log each one.
-    inline void ApplyAll(const LogFn& log)
+    // Find every pattern, apply every piece it can, and log each one. A piece named in `skip` (the mod folder's
+    // skip.txt, for testing one piece at a time) is left as in the game.
+    inline void ApplyAll(const LogFn& log, const std::string& skip = "")
     {
         base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
         std::string where;
@@ -308,13 +314,17 @@ namespace NoPopups::Patches
         auto report = [&](const char* piece, const std::string& why, const char* what) {
             log(std::string(piece) + (why.empty() ? std::string(": on (") + what + ")" : ": OFF, " + why + " (" + what + " stays as in the game)"));
         };
-        report("WorldIntelGate", ApplyWorldIntelGate(), "in-play World Intel without the Intel gate");
-        report("PresenterLocks", ApplyPresenterLocks(), "Intel results shown without locking the player");
-        report("PresenterBit3", ApplyPresenterBit3(), "Intel results shown without the movement block bit");
-        report("HubLocks", ApplyHubLocks(), "no 15 s hold after an Intel hub fight");
-        report("ResultsCards", ApplyResultsCards(), "no Results card after an Intel fight");
+        auto skipped = [&](const char* piece) { return skip.find(piece) != std::string::npos; };
+        auto run = [&](const char* piece, const std::function<std::string()>& apply, const char* what) {
+            report(piece, skipped(piece) ? std::string("named in skip.txt") : apply(), what);
+        };
+        run("WorldIntelGate", ApplyWorldIntelGate, "in-play World Intel without the Intel gate");
+        run("PresenterLocks", ApplyPresenterLocks, "Intel results shown without locking the player");
+        run("PresenterBit3", ApplyPresenterBit3, "Intel results shown without the movement block bit");
+        run("HubLocks", ApplyHubLocks, "no 15 s hold after an Intel hub fight");
+        run("ResultsCards", ApplyResultsCards, "no Results card after an Intel fight");
         const std::string pool_why = FindPool();
         if (!pool_why.empty()) report("IntelPose", "name pool " + pool_why, "victory pose after Fiend Intel fights");
-        else report("IntelPose", ApplyIntelPose(), "no victory pose hold after Fiend Intel fights");
+        else run("IntelPose", ApplyIntelPose, "no victory pose hold after Fiend Intel fights");
     }
 }
