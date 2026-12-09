@@ -58,6 +58,17 @@
      }
     },
     {
+     "name": "act1200_Chadley_Talk",
+     "set": {
+      "Type": "12",
+      "StringArgumentList_Array": [],
+      "ExclusionID": "eclNone",
+      "EndStoryFlag_Array": [
+       "stfStory_Ch02_Quest05_key_recipebook"
+      ]
+     }
+    },
+    {
      "name": "act1300_Chadley02_No01_Game_Fail",
      "set": {
       "ExclusionID": "eclTypePlanLiveWin"
@@ -4701,6 +4712,118 @@
     },
     {
      "name": "PV_QST05_0112_0170",
+     "set": {
+      "CommandArgumentList_Array": [],
+      "CommandTypeList_Array": [
+       "14"
+      ],
+      "CommandArgumentInteger_Array": []
+     }
+    },
+    {
+     "name": "PV_QST05_0118_0110",
+     "set": {
+      "CommandArgumentList_Array": [
+       "",
+       "TEMP_Communicator_Actor",
+       "Ch02"
+      ],
+      "CommandTypeList_Array": [
+       "15"
+      ],
+      "CommandArgumentInteger_Array": [
+       "0",
+       "0",
+       "5000",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "Time": "0",
+      "OutputType": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0118_0130",
+     "set": {
+      "CanSkip": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0118_0140",
+     "set": {
+      "CanSkip": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0118_0150",
+     "set": {
+      "CanSkip": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0118_0160",
+     "set": {
+      "CanSkip": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0118_0170",
+     "set": {
+      "CommandArgumentList_Array": [],
+      "CommandTypeList_Array": [
+       "14"
+      ],
+      "CommandArgumentInteger_Array": []
+     }
+    },
+    {
+     "name": "PV_QST05_0119_0110",
+     "set": {
+      "CommandArgumentList_Array": [
+       "",
+       "TEMP_Communicator_Actor",
+       "Ch02"
+      ],
+      "CommandTypeList_Array": [
+       "15"
+      ],
+      "CommandArgumentInteger_Array": [
+       "0",
+       "0",
+       "5000",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      "Time": "0",
+      "OutputType": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0119_0130",
+     "set": {
+      "CanSkip": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0119_0140",
+     "set": {
+      "CanSkip": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0119_0150",
+     "set": {
+      "CanSkip": "0"
+     }
+    },
+    {
+     "name": "PV_QST05_0119_0160",
      "set": {
       "CommandArgumentList_Array": [],
       "CommandTypeList_Array": [
