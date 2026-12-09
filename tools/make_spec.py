@@ -18,6 +18,9 @@ Two changes:
    AreaReport row and shows "New region intel is now available.". It becomes type 12, which does nothing itself
    (the game uses it for 284 flag-only actions), and sets the AreaReport's open and unread flags at its end.
 
+Later steps (see the numbered comments in main): silenced calls, the map that opens by itself, the "Combat Simulator
+Updated" banner (4b), and report actions moved before the notice.
+
 Reads the CSV exports of the game's tables (DataTableIndex). Usage:
     python tools/make_spec.py [--csv D:/FF7RebirthModding/DataTableIndex/Input/Resident] [--report build/report.json]
 """
@@ -325,6 +328,19 @@ def main():
             area_rows[action] = {"Type": "12", "StringArgumentList_Array": [], "IntegerArgumentList_Array": [],
                                  "ExclusionID": "eclNone"}
     report["map_popups"] = sorted(a for a in area_rows if "ShowNaviMap" in a)
+
+    # 4b. "Combat Simulator Updated to Ver. ... / <course> / The combat simulator has been updated" (owner 2026-12-09:
+    #     remove it). A VR course's trigger moves its world state to scg<area>_COL30_*_ShowUI, which enters the type-308
+    #     actions actHub_<area>_COL30_*_Free_vr_UI (the banner, gated by stfWorldMap_VRCourse_ShowUI_0n) and then
+    #     actHub_VRCourse_ShowUI_Finish (type 57, clears those flags). The course opens by its hub group's flag
+    #     (stfHubGroup_<region>_VRCource_<n>_Open, Colosseum.OpenFlagID), not by the banner. The 308s become type 12,
+    #     keeping their start condition; type 308 is used by these 16 rows only.
+    vr_banners = sorted(a for a, row in actions.items() if row.get("Type") == "308")
+    if not vr_banners or any("_COL30_" not in a or not a.endswith("_Free_vr_UI") for a in vr_banners):
+        raise SystemExit(f"type 308 is no longer only the VR course banners: {vr_banners}")
+    for action in vr_banners:
+        area_rows[action] = {"Type": "12", "StringArgumentList_Array": [], "IntegerArgumentList_Array": []}
+    report["vr_course_banners"] = vr_banners
 
     # Not done: Hub.NotifyOnActivated = 0 (the "new intel" banner). Live 2026-11-12 it froze Cloud in the Lifespring pose
     # for good: the hub group runs its after-notification actions, which release him, only once that notice has shown.
