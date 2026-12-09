@@ -83,7 +83,12 @@ namespace NoPopups
         void on_unreal_init() override
         {
             Log(std::string("start: No Popups native ") + Version);
-            Patches::ApplyAll(Log);
+            std::string skip;
+            if (std::ifstream f(mod_dir / "skip.txt"); f) {
+                skip.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+                Log("skip.txt: " + skip.substr(0, 120));
+            }
+            Patches::ApplyAll(Log, skip);
             if (Patches::intel_blueprint) std::thread(WatchNames).detach();
         }
     };
