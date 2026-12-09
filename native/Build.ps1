@@ -8,7 +8,7 @@ param(
 #   python             a Python that can run the interface script below
 #   ue4ssWork          a folder with official-ue4ss-v3.0.1\ (RE-UE4SS template, UEPseudo, header deps) and BenchSlot2OfficialNoOp\UE4SS.lib
 #   telemetryExporter  a folder with Prepare-InstalledUe4ssInterface.py, which extracts the installed build's mod interface
-# The output is build\native\Release\main.dll, which the release puts in ue4ss\MasteringMateria\dlls\.
+# The output is build\native\Release\main.dll, which the release puts in ue4ss\NoPopupsNative\dlls\.
 $ErrorActionPreference = 'Stop'
 $configPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\build-config.local.json'
 if (-not (Test-Path -LiteralPath $configPath)) { throw "Missing $configPath; see the comments at the top of this script." }
