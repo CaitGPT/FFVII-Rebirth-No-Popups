@@ -190,12 +190,16 @@ def main():
             continue
         convert_heads[head] = (users, nodes)
 
-    # A step reached from a chain left alone must stay as it is, so drop candidates until none shares one.
+    # A step reached from a chain left alone must stay as it is, so drop candidates until none shares one. A parent
+    # that no action starts and nothing branches to never runs, so it does not count: PV_QST05_0118 (named only in a
+    # level's asset list, PlannerLevelSet) whose steps act1200_Chadley_Talk's call PV_QST05_0119 branches into; that
+    # call follows the third Bygone Settlement dig (Excavation Intel, live 2026-12-09: a 14 s video call).
+    idle_roots = {n for n in events if not parents[n] and n not in heads_of}
     while True:
         covered = {n for _, nodes in convert_heads.values() for n in nodes}
         dropped = []
         for head, (users, nodes) in convert_heads.items():
-            shared = [n for n in nodes if parents[n] - covered]
+            shared = [n for n in nodes if parents[n] - covered - idle_roots]
             if shared:
                 dropped.append(head)
                 report["skipped"].append({"head": head, "actions": users, "reason": "shares " + ",".join(shared[:3])})
@@ -203,6 +207,7 @@ def main():
             break
         for head in dropped:
             del convert_heads[head]
+    report["idle_roots_ignored"] = sorted({p for _, nodes in convert_heads.values() for n in nodes for p in parents[n] & idle_roots})
 
     event_rows, action_rows = {}, {}
     for head, (users, nodes) in sorted(convert_heads.items()):

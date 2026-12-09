@@ -5,6 +5,11 @@
 - Removed: the "Combat Simulator Updated" banner that names a newly opened Chadley's combat simulator battle after a
   pair of Fiend Intel. The battle still opens as in the game. Checked in game on Grasslands' Fiend Intel 3: no banner;
   the course's open flag was set; Cloud moved at every press after the fight.
+- Removed: Chadley's video call after the last artifact at Bygone Settlement (Grasslands Excavation Intel 1, "That's
+  quite the transmuter chip you've found"), which held Cloud for about 14 s. The tool that converts calls skipped it
+  because its steps are shared with a call no action starts; such calls no longer count. It now ends like the first
+  Lifespring's call: its flags and quest triggers are set without the call. Checked in game: control back 14 s after
+  the dig (33 s before), chip, data points and EXP shown, Excavation Intel 1 and the quest's chip flag set.
 
 ## 1.0.4 - 2026-11-26
 
