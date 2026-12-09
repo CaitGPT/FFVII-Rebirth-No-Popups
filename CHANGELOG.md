@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Removed: the "Combat Simulator Updated" banner that names a newly opened Chadley's combat simulator battle after a
+  pair of Fiend Intel. The battle still opens as in the game. Checked in game on Grasslands' Fiend Intel 3: no banner;
+  the course's open flag was set; Cloud moved at every press after the fight.
+
 ## 1.0.4 - 2026-11-26
 
 - Fixed: Junon's chocobo side quest stopped after Belle was caught: the yellow chocobos stayed and Wainwright could
