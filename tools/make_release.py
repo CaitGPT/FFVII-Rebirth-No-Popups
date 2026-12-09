@@ -3,7 +3,8 @@
     python tools/make_release.py <version> <build root> [--no-panel-builds]
 
 Expects Build-NoPopups.ps1 to have built Standard and JunonCompat (and, unless --no-panel-builds, the same with
--ClassifiedPanel), and build/zip-readme-<version>.txt. Writes build/NoPopups-v<version>.zip and prints its files
+-ClassifiedPanel), native/Build.ps1 to have built build/native/Release/main.dll (the native part, NoPopupsNative,
+which goes in the "Install" folders only), and build/zip-readme-<version>.txt. Writes build/NoPopups-v<version>.zip and prints its files
 with their SHA-256.
 """
 import hashlib
@@ -14,6 +15,8 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAKS = "End/Content/Paks/~mods"
 UE4SS = "End/Binaries/Win64/ue4ss/Mods/NoPopups"
+NATIVE = "End/Binaries/Win64/ue4ss/Mods/NoPopupsNative"
+NATIVE_DLL = os.path.join(ROOT, "build", "native", "Release", "main.dll")
 # The UE4SS files that ship. The other scripts in ue4ss/NoPopups/Scripts are development work, off by default.
 SCRIPTS = ["main.lua", "game_thread_gate.lua", "boss_start.lua", "repair.lua"]
 SETTINGS = """# No Popups, UE4SS side. 1 turns a switch on, 0 off.
@@ -46,6 +49,8 @@ def main():
     version, build_root = sys.argv[1], sys.argv[2]
     panel = "--no-panel-builds" not in sys.argv
     readme = os.path.join(ROOT, "build", f"zip-readme-{version}.txt")
+    if not os.path.isfile(NATIVE_DLL):
+        sys.exit(f"missing {NATIVE_DLL}: run native/Build.ps1 first")
     out = os.path.join(ROOT, "build", f"NoPopups-v{version}.zip")
     entries = []  # (path in zip, source file or None, text)
     installs = [("Install", "Standard", "NoPopups_P", True),
@@ -61,6 +66,8 @@ def main():
                 entries.append((f"{top}/{UE4SS}/Scripts/{s}", os.path.join(ROOT, "ue4ss", "NoPopups", "Scripts", s), None))
             entries.append((f"{top}/{UE4SS}/settings.txt", None, SETTINGS))
             entries.append((f"{top}/{UE4SS}/enabled.txt", None, ""))
+            entries.append((f"{top}/{NATIVE}/dlls/main.dll", NATIVE_DLL, None))
+            entries.append((f"{top}/{NATIVE}/enabled.txt", None, ""))
     entries.append(("README.txt", readme, None))
     entries.append(("LICENSE.txt", os.path.join(ROOT, "LICENSE"), None))
 

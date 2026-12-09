@@ -5,8 +5,9 @@
 Exports HubConfig and Hub from the variant's Base (the tables it started from) and Staging (what it packed) with
 DataBuilder, then checks:
   - the 13 world intel configs have the notice switch on, and no other config changed;
-  - the Fiend Intel copies exist, equal their source config except the switch (off), and every Hub.Type 3 row points
-    at the copy matching its own config (plain, _Demo, _Media);
+  - Fiend Intel: with --classified-panel (the build without UE4SS), the copies exist, equal their source config
+    except the switch (off), and every Hub.Type 3 row points at the copy matching its own config (plain, _Demo,
+    _Media); otherwise (since 1.1.0, the native part hides the banner) every Hub.Type 3 row keeps its own config;
   - the chocobo capture copies (1.0.4) exist the same way, and the Junon, Cosmo Canyon and Nibelheim capture hubs point
     at them;
   - the Classified Intel rows (Hub.Type 10) keep their own config (or, with --classified-panel, point at the
@@ -75,8 +76,9 @@ def main():
     bc, oc = export(builder, os.path.join(base_dir, "HubConfig.uasset")), export(builder, os.path.join(out_dir, "HubConfig.uasset"))
     bh, oh = export(builder, os.path.join(base_dir, "Hub.uasset")), export(builder, os.path.join(out_dir, "Hub.uasset"))
 
-    copies = dict(COPIES, **CHOCOBO_COPIES)
+    copies = dict(CHOCOBO_COPIES)
     if panel:
+        copies.update(COPIES)
         copies.update(CLASSIFIED_COPIES)
     for name, row in oc.items():
         if name in copies:
@@ -113,7 +115,7 @@ def main():
                 fails.append(f"{name} also changed {sorted(changed - {'ConfigID'})}")
         elif kind == "3":
             types["3"] += 1
-            want = "HubConfig_NoPopups_FiendIntel" + suffix(before["ConfigID"])
+            want = ("HubConfig_NoPopups_FiendIntel" + suffix(before["ConfigID"])) if panel else before["ConfigID"]
             if row["ConfigID"] != want:
                 fails.append(f"{name}.ConfigID is {row['ConfigID']}, want {want}")
             if changed - {"ConfigID"}:

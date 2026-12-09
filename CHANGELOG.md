@@ -1,7 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-09
 
+- New: a native part, `NoPopupsNative` (a UE4SS C++ mod, in the "Install" folders), gives control back as soon as an
+  Intel fight ends. After a Fiend Intel fight the game held Cloud for about 12 s (the victory pose, the results
+  presenter's locks and the intel's own battle-end hold); now he moves at the first press. Rewards, data points, EXP,
+  the "Combat assignments updated" notice and the completion flags are kept. It edits a few places in the game's code,
+  each found by a byte pattern that must match once, calls no game function and hooks nothing in Unreal, so it
+  behaves the same under Proton. A piece it cannot place is left out and named in `NoPopupsNative.log`.
+- Changed: Fiend Intel (combat assignments) no longer show the completion banner or the Results card. Their panel
+  stays, with the checklist ticking during the fight, "Engage Enemy" and Retry. Without UE4SS they keep the panel and
+  banner as in 1.0.4.
+- Fixed: under Proton (Linux, Steam Deck) the UE4SS part could stop the game at start-up, by asking for the game
+  thread while UE4SS was still starting mods. It now makes its first such call from the game thread once the player
+  exists, and queues nothing before.
 - Removed: the "Combat Simulator Updated" banner that names a newly opened Chadley's combat simulator battle after a
   pair of Fiend Intel. The battle still opens as in the game. Checked in game on Grasslands' Fiend Intel 3: no banner;
   the course's open flag was set; Cloud moved at every press after the fight.
@@ -10,6 +22,14 @@
   because its steps are shared with a call no action starts; such calls no longer count. It now ends like the first
   Lifespring's call: its flags and quest triggers are set without the call. Checked in game: control back 14 s after
   the dig (33 s before), chip, data points and EXP shown, Excavation Intel 1 and the quest's chip flag set.
+- Tested in game on the Epic build (1.005): every Grasslands Intel kind the mod touches (Lifesprings 1-6, towers
+  2-6, Fiend Intel 3-5, Sanctuary 2, Excavation Intel 1 and 2) and, in Junon, a Fiend Intel, a tower and a Lifespring.
+  No banner, Results card or call; Cloud moved at the first press (after Excavation Intel, 13-14 s after the last dig,
+  the game's own dig and reward sequence); data points, EXP and completion flags kept, including the thresholds that
+  open Region Intel, a Craft unlock and the all-towers flag. The release zip itself: "Install - with Junon Colosseum"
+  with our other mods, "Install" with nothing else, and "Without UE4SS" (panel and banner back, control after the
+  game's hold of about 15 s), each on Grasslands' Fiend Intel 5; "Install" on the Steam build (1.005), same result.
+  Not tested: Proton, Divine Intel sanctuaries 1 and 3, Chadley's story spots on a first visit, regions after Junon.
 
 ## 1.0.4 - 2026-11-26
 
