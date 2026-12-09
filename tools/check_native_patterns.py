@@ -90,6 +90,20 @@ def check(path):
             why = "different owners"
     out["HubLocks"] = why
 
+    why = need("ResultsProgress", "PresenterLocks")
+    if not why:
+        progress = f["ResultsProgress"]
+        if not 0 < progress - f["PresenterLocks"] <= 0x400:
+            why = "not in the Intel results presenter"
+        elif x.read(progress - 0x13, 1) != bytes([0xE8]):
+            why = "UI getter call not where expected"
+        else:
+            getter = x.rel32(progress - 0x13, 1, 5)
+            pairs = [a for a in range(progress - 0x13 - 0x60, progress - 0x13)
+                     if x.read(a, 1) == bytes([0xE8]) and x.rel32(a, 1, 5) == getter and x.read(a + 5, 4) == bytes.fromhex("488BC8E8")]
+            why = "" if len(pairs) == 1 else f"{len(pairs)} completed-results calls"
+    out["ResultsCards"] = why
+
     why = need("VictoryPoseBody", "NamePool")
     if not why:
         fn = f["VictoryPoseBody"] - 0x2B

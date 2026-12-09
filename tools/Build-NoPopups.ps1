@@ -11,7 +11,8 @@ param(
     [string]$Variant = 'Standard',
     # Also silence first-time tutorial tips (data\generated-tips.json). Off by default until it passes in game.
     [switch]$WithTips,
-    # Give Classified Intel (the region bosses) the game's own panel back (data\classified-panel.json), for a build
+    # Give Classified Intel (the region bosses) and Fiend Intel the game's own panel back (data\classified-panel.json,
+    # data\fiend-panel.json), for a build
     # without the UE4SS part, which otherwise starts those fights. Built into its own folder (build\<Variant>-Panel).
     [switch]$ClassifiedPanel,
     # Machine paths, JSON (default tools\build-config.local.json; see build-config.example.json).
@@ -42,7 +43,7 @@ $OtherPackage = if ($Variant -eq 'JunonCompat') { 'NoPopups_P' } else { 'NoPopup
 # data\generated-tips.json comes from tools\tips_spec.py.
 $SpecFiles = @((Join-Path $ModRoot 'data\no-popups.json'), (Join-Path $ModRoot 'data\generated.json'))
 $Tables = @('HubConfig', 'Hub', 'Action', 'PlannerEvent', 'WorldReport')
-if ($ClassifiedPanel) { $SpecFiles += (Join-Path $ModRoot 'data\classified-panel.json') }
+if ($ClassifiedPanel) { $SpecFiles += (Join-Path $ModRoot 'data\classified-panel.json'), (Join-Path $ModRoot 'data\fiend-panel.json') }
 if ($WithTips) {
     $SpecFiles += (Join-Path $ModRoot 'data\generated-tips.json')
     $Tables += 'WorldCondition'

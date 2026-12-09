@@ -40,11 +40,15 @@ namespace NoPopups::Patches
         // The battle-end victory pose routine's body (xor r12b,r12b; mov r13,rcx; test r9,r9; jne): its one caller reads
         // the enemy territory row's WinFieldTransitionMotionName (row+0x104) into r9 just before the call.
         {"VictoryPoseBody", "45 32 E4 4C 8B E9 4D 85 C9 0F 85"},
+        // Intel results presenter: "UiManager()->ShowProgressResults(...)" (mov rcx,rax; call; lea rdi,[r14+0x1a0]; cmp).
+        // The completed-results call ("UiManager()->ShowCompletedResults(this)") is the other getter-then-call pair
+        // just above it in the same function.
+        {"ResultsProgress", "48 8B C8 E8 ?? ?? ?? ?? 49 8D ?? ?? 01 00 00 4C 39"},
         // FNamePool getter (cmp [ready],0; je; lea rax,[pool]; add rsp,28h; ret), to find a name's index.
         {"NamePool", "80 3D ?? ?? ?? ?? 00 0F 84 ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? 48 83 C4 28 C3"},
     };
     enum Index { WorldIntelGate, PresenterLocks, PresenterLockHelper, PresenterBit3, HubLocksAdd, HubLocksRemove,
-                 VictoryPoseBody, NamePool, SiteCount };
+                 VictoryPoseBody, ResultsProgress, NamePool, SiteCount };
     static_assert(std::size(Patterns) == SiteCount);
 
     // Enemy territory row: the battle scene blueprint FName (btsc_World_MAI_Talk for every Fiend Intel territory, the
@@ -216,6 +220,32 @@ namespace NoPopups::Patches
         return Write(read, jmp, sizeof(jmp)) ? "" : "write failed";
     }
 
+    // The Results card after an Intel fight (the objectives ticked one by one, then "Completed"). Both calls only hand
+    // the card to the UI; the presenter goes on to its next step either way, so the rewards and log lines are kept.
+    inline std::string ApplyResultsCards()
+    {
+        const uintptr_t progress = Va(ResultsProgress), presenter_site = Va(PresenterLocks);
+        if (!progress) return "pattern";
+        if (!presenter_site || progress <= presenter_site || progress - presenter_site > 0x400)
+            return "not in the Intel results presenter";
+        const uintptr_t getter_call = progress - 0x13;
+        if (!Bytes(getter_call, "E8")) return "UI getter call not where expected";
+        const uintptr_t getter = Rel32(getter_call, 1, 5);
+        uintptr_t complete = 0;
+        int pairs = 0;
+        for (uintptr_t a = getter_call - 0x60; a < getter_call; ++a) {
+            uint8_t b[13];
+            if (!ReadGuarded(b, a, sizeof(b))) continue;
+            if (b[0] == 0xE8 && Rel32(a, 1, 5) == getter && b[5] == 0x48 && b[6] == 0x8B && b[7] == 0xC8 && b[8] == 0xE8)
+            { complete = a + 8; ++pairs; }
+        }
+        if (pairs != 1) return pairs ? "completed-results call found more than once" : "completed-results call not found";
+        const uint8_t nop5[] = {0x0F, 0x1F, 0x44, 0x00, 0x00};
+        if (!Write(progress + 3, nop5, 5)) return "write failed (progress)";
+        if (!Write(complete, nop5, 5)) return "write failed (completed)";
+        return "";
+    }
+
     inline bool PoolLooksRight(uintptr_t p)   // the first name in the first block is "None"
     {
         __try {
@@ -282,6 +312,7 @@ namespace NoPopups::Patches
         report("PresenterLocks", ApplyPresenterLocks(), "Intel results shown without locking the player");
         report("PresenterBit3", ApplyPresenterBit3(), "Intel results shown without the movement block bit");
         report("HubLocks", ApplyHubLocks(), "no 15 s hold after an Intel hub fight");
+        report("ResultsCards", ApplyResultsCards(), "no Results card after an Intel fight");
         const std::string pool_why = FindPool();
         if (!pool_why.empty()) report("IntelPose", "name pool " + pool_why, "victory pose after Fiend Intel fights");
         else report("IntelPose", ApplyIntelPose(), "no victory pose hold after Fiend Intel fights");

@@ -1,0 +1,65 @@
+{
+  // No Popups: Fiend Intel keeps the game's own panel (built only with -ClassifiedPanel, the "Without UE4SS" build).
+  //
+  // Fiend Intel (combat assignments, Hub.Type 3) is retried from the world intel panel ("Retry" under the checklist).
+  // The main build hides the completion notice for these hubs and the native part (NoPopupsNative, WorldIntelGate)
+  // brings the panel back. A build without UE4SS has no native part, so these hubs get copies of their config with
+  // the notice switch left off: panel, checklist, Retry and the completion banner come back, as in 1.0.1-1.0.4.
+  "tables": [
+    {
+      "asset": "DataObject/Resident/HubConfig.uasset",
+      "rows": [
+        { "name": "HubConfig_NoPopups_FiendIntel", "cloneFrom": "HubConfig_WorldNormal", "set": { "DisableWorldReportNotify": "0" } },
+        { "name": "HubConfig_NoPopups_FiendIntel_Demo", "cloneFrom": "HubConfig_WorldNormal_Demo", "set": { "DisableWorldReportNotify": "0" } },
+        { "name": "HubConfig_NoPopups_FiendIntel_Media", "cloneFrom": "HubConfig_WorldNormal_Media", "set": { "DisableWorldReportNotify": "0" } }
+      ]
+    },
+    {
+      "asset": "DataObject/Resident/Hub.uasset",
+      "rows": [
+        { "name": "Area_1200_Hub_1_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1200_Hub_2_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1200_Hub_3_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1200_Hub_4_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1200_Hub_5_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1200_Hub_6_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1200_Hub_1_1_Media", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Media" } },
+        { "name": "Area_1200_Hub_2_3_Media", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Media" } },
+        { "name": "Area_1200_Hub_3_3_Media", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Media" } },
+        { "name": "Area_1200_Hub_4_1_Media", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Media" } },
+        { "name": "Area_1200_Hub_5_3_Media", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Media" } },
+        { "name": "Area_1200_Hub_6_3_Media", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Media" } },
+        { "name": "Area_1300_Hub_1_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1300_Hub_3_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1300_Hub_4_4", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1300_Hub_5_4", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_1300_Hub_1_3_Demo", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Demo" } },
+        { "name": "Area_1300_Hub_3_2_Demo", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Demo" } },
+        { "name": "Area_1300_Hub_4_4_Demo", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Demo" } },
+        { "name": "Area_1300_Hub_5_4_Demo", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel_Demo" } },
+        { "name": "Area_2200_Hub_1_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2200_Hub_2_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2200_Hub_3_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2200_Hub_4_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2200_Hub_5_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2200_Hub_6_1", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2400_Hub_1_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2400_Hub_2_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2400_Hub_3_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2400_Hub_4_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2400_Hub_5_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2400_Hub_5_6", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2500_Hub_2_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2500_Hub_2_4", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2500_Hub_3_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2500_Hub_4_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2500_Hub_5_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2500_Hub_6_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2600_Hub_1_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2600_Hub_2_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2600_Hub_3_3", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } },
+        { "name": "Area_2600_Hub_4_2", "set": { "ConfigID": "HubConfig_NoPopups_FiendIntel" } }
+      ]
+    }
+  ]
+}
