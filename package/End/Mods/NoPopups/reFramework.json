@@ -1,0 +1,9 @@
+{
+  "schema": 2,
+  "id": "caitgpt.noPopups",
+  "name": "No Popups",
+  "description": "Removes elements and scenes that interrupt play. Off, from the next start, stops only its scripts and DLL.",
+  "version": "1.2.0",
+  "author": "CaitGPT",
+  "management": { "type": "native", "phase": "preMount", "adapter": "dualMode", "binary": "NoPopups-reLink.dll" }
+}

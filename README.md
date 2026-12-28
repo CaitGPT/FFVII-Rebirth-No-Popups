@@ -7,9 +7,9 @@ harness) built and tested it.
 
 | Element | Change | Tested |
 | --- | --- | --- |
-| The "World Intel — *name* — Completed" banner after each world intel activity, and the Results panel with it | Removed, except after the chocobo captures in Junon, Cosmo Canyon and Nibelheim (since 1.0.4). Combat assignments (Fiend Intel) keep their panel with the checklist and Retry; with UE4SS their banner and Results card are gone (1.1.0) | Every Grasslands Intel kind and three in Junon (1.1.0) |
-| The game's hold after an Intel fight (the victory pose, the Results presenter and the intel's 15 s battle-end hold) | Removed by the native part (1.1.0): Cloud moves at the first press | Fiend Intel in the Grasslands and Junon, Epic and Steam |
-| Region boss fights (Classified Intel), whose start is in the panel the mod hides | Started from the game's own "Hold" icon over Cloud in the boss's area (UE4SS part, 1.0.1) | All six bosses, first fight and rematch, controller and keyboard |
+| The "World Intel — *name* — Completed" banner after each world intel activity, and the Results panel with it | Removed, except after the chocobo captures in Junon, Cosmo Canyon and Nibelheim (since 1.0.4). Combat assignments (Fiend Intel) keep their panel with the checklist and Retry; their banner and Results card are gone (1.1.0) | Every Grasslands Intel kind and three in Junon (1.1.0) |
+| The game's hold after an Intel fight (the victory pose, the Results presenter and the intel's 15 s battle-end hold) | Removed by the mod's DLL (1.1.0): Cloud moves at the first press | Fiend Intel in the Grasslands and Junon, Epic and Steam |
+| Region boss fights (Classified Intel), whose start is in the panel the mod first hid | Started from the game's own "Hold" icon over Cloud in the boss's area (1.0.1) | All six bosses, first fight and rematch, controller and keyboard |
 | Chadley's video calls (he appears on Cloud's communicator and the camera cuts to it) | 60 calls play as earpiece calls: the same voiced lines and subtitles over normal play | Lifespring and Titan Sanctuary calls |
 | Chadley's calls inside completion sequences (after Lifesprings, the "Excavation" unlock, fiend intel, towers) | Removed: the game holds Cloud until they end, even as earpiece calls. Their flags and triggers still fire | Lifesprings 1 and 4 |
 | MAI and Chadley's call when a combat assignment opens a new VR course (the second assignment of each pair) | Removed (1.0.2): the course still opens | All six Grasslands assignments, first clears and Retry |
@@ -24,7 +24,7 @@ Completion flags, data points, party EXP, VR course and intel unlocks all still 
 completion notice only once that notice has shown, and the mod hides the notice. That lost every Divine Intel crystal
 (so summon materia never levelled up), Gilgamesh's scene after each Protorelic, and the follow-ups of three Chocobo
 Intel reports (tutorials, and a step of Cosmo Canyon's side quest with the chocobo). 1.0.3 runs those actions before
-the notice. With UE4SS it also repairs saves played with the earlier versions on load: the missing crystals, the side
+the notice. The mod's DLL also repairs saves played with the earlier versions on load: the missing crystals, the side
 quest step and the tutorials' Manual entries (`repair = 1` in settings.txt; it does nothing on a save that is not
 missing anything).
 
@@ -34,7 +34,7 @@ Canyon and Nibelheim keep the game's panel and completion banner, and a save alr
 load. The capture itself was not replayed in our tests.
 
 Measured with 1.1.0 on Grasslands' Fiend Intel 5, from the last enemy's defeat: Cloud moved at the first press,
-about **2-3 seconds** later, against about **15 seconds** without the UE4SS part. After the second Grasslands Lifespring, about 10 seconds against about 30. After the first
+about **2-3 seconds** later, against about **15 seconds** with the pak alone. After the second Grasslands Lifespring, about 10 seconds against about 30. After the first
 one, which also unlocks Region Intel, about 16 against about 31.
 
 Each of the four activity types was verified from the game's own completion flag rather than from the screen; the
@@ -46,15 +46,15 @@ The banner, the objective checklist and the buttons that start or retry a fight 
 the game has no setting between them. Since 1.0.1:
 
 - **Combat assignments (Fiend Intel)** keep that display, because its Retry is the only way to fight a finished one
-  again. Their checklist ticks during the fight and Retry is there. With UE4SS the native part (1.1.0) hides their
-  completion banner and Results card and ends the game's hold after the fight; without UE4SS both stay.
+  again. Their checklist ticks during the fight and Retry is there. The mod's DLL (1.1.0) hides their completion
+  banner and Results card and ends the game's hold after the fight; with the pak alone both stay.
 - **Chocobo captures in Junon, Cosmo Canyon and Nibelheim** keep it since 1.0.4: the game finishes Junon's chocobo
   side quest only after their completion notice.
-- **Region boss fights (Classified Intel)** keep it hidden; the UE4SS part gives them their own start instead. Without
-  UE4SS, the "Without UE4SS" builds give them the display back, banner included.
+- **Region boss fights (Classified Intel)** show it again since 1.1.0, beside the mod's own Hold icon over Cloud. The
+  "Pak only" builds give them the display back, banner included.
 
 In 1.0.0 combat assignments lost their checklist and, as players found (issue #1), their Retry, and the bosses could
-not be started at all. The attempts to keep the checklist without the banner, and the UE4SS panel we built and did not
+not be started at all. The attempts to keep the checklist without the banner, and the panel we built and did not
 ship, are written up in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 ### Not changed yet
@@ -70,42 +70,53 @@ ship, are written up in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 ## Download
 
 - [**Nexus Mods**](https://www.nexusmods.com/finalfantasy7rebirth/mods/2525)
-- [**GitHub release 1.1.0**](https://github.com/CaitGPT/FFVII-Rebirth-No-Popups/releases/tag/v1.1.0) — the
-  zip has the builds with and without UE4SS, each also for Junon Colosseum, a README and the licence.
+- [**GitHub release 1.2.0**](https://github.com/CaitGPT/FFVII-Rebirth-No-Popups/releases/tag/v1.2.0) — the
+  zip has the builds, each also for Junon Colosseum, a README and the licence.
 
 The video shows it working on four kinds of world intel, then how it was built:
 [Building a No Popups Mod](https://www.youtube.com/watch?v=-dFbxNe-hLc).
 
 ## Install
 
-The zip's `Install` folder goes into the game folder (`FINAL FANTASY VII REBIRTH\`): the three `NoPopups_P` files
-(`.pak`, `.ucas`, `.utoc`) land in `End\Content\Paks\~mods\` (create `~mods` if it doesn't exist), and the `NoPopups`
-and `NoPopupsNative` folders in `End\Binaries\Win64\ue4ss\Mods\` (each has an `enabled.txt`, so `mods.txt` needs no
-line). The UE4SS part needs [RE-UE4SS FF7R](https://www.nexusmods.com/finalfantasy7rebirth/mods/267) and, on game
-version 1.005, our [UE4SS fix](https://www.nexusmods.com/finalfantasy7rebirth/mods/2521).
+The zip's `Install` folder goes into the game folder (`FINAL FANTASY VII REBIRTH\`):
+
+| File | What it is |
+| --- | --- |
+| `End\Content\Paks\~mods\NoPopups_P.pak`, `.ucas`, `.utoc` | the changed tables |
+| `End\Mods\NoPopups\` | the mod's DLL and its scripts |
+| `End\Binaries\Win64\d3d9.dll` | the starter: starts the DLLs in `End\Mods`. Our other mods without UE4SS ship the same file |
+
+UE4SS is not needed, and does no harm when it is there. 
+
+**Updating from 1.1.0 or earlier**, which ran in UE4SS: copy the new files over and start the game. A message says that the old version is
+switched off now; close the game and start it again. That second start takes over your `settings.txt`, so only after it delete `NoPopups` and
+`NoPopupsNative` in `End\Binaries\Win64\ue4ss\Mods`. Left there, they do nothing.
+
+**Off in reLink:** with [reLink](https://www.nexusmods.com/finalfantasy7rebirth/mods/2635) 2.1 or later, Options > Mods can switch the mod off, from the
+next start on. An older reLink doesn't stop it. The pak is an entry of its own there: switch both off or both on.
 
 **With Junon Colosseum installed**, use `Install - with Junon Colosseum` instead (the `NoPopups_JunonCompat_9999_P`
 pak). Both mods replace the `Action`, `PlannerEvent` and `Hub` tables, and this version carries Junon Colosseum's rows
 as well as ours.
 
-**Which folder:** with UE4SS, `Install` (the native part, and the Lua start for the bosses, whose panel and banner
-stay hidden). Without UE4SS, `Without UE4SS` (the pak alone; the bosses and combat assignments keep the game's panel
-and banner, and the game's hold after their fights). With Junon Colosseum, take the "with Junon Colosseum" version of
-either.
+**Pak only** (also with a Junon Colosseum version) is for game builds before November 2025, or for playing without the
+DLL: the bosses and combat assignments keep the game's panel and banner, and the game's hold after their fights.
 
-To uninstall, delete the three pak files and the `NoPopups` and `NoPopupsNative` folders.
+To uninstall, delete the three pak files and `End\Mods\NoPopups`. Delete `d3d9.dll` only when no other mod uses `End\Mods`.
 
 To start a region boss fight, stand in the boss's area and hold Y (controller) or the right mouse button while the
-"Hold" icon over Cloud fills. `boss_start = 0` in the `NoPopups\settings.txt` turns it off.
+"Hold" icon over Cloud fills. `boss_start = 0` in `End\Mods\NoPopups\settings.txt` (written on the
+first start) turns it off.
 
 ## Compatibility
 
 The mod replaces five tables: `DataObject/Resident/HubConfig`, `Hub`, `Action`, `PlannerEvent` and `WorldReport` (and
 `WorldCondition` with `-WithTips`). Another mod that replaces any of them conflicts with it: whichever loads last wins.
-Tested on the Epic and Steam builds (1.005) with UE4SS 3.0.1 and our UE4SS fix, with our other mods and with nothing
-else installed; not tested under Proton. The native part finds each place it edits by a byte pattern and leaves out
-what it cannot find, naming it in `NoPopupsNative.log`. On game builds before 1.005 it does not find the World Intel
-gate, so combat assignments' panel and Retry stay hidden there: use the `Without UE4SS` folder on those builds.
+1.2.0 was tested in the game on the Epic and Steam builds (1.005), without UE4SS and beside 3.0.1, and on Steam beside 4.0.0: a combat
+assignment's first clear, region boss starts and the repair of old saves. Its code edits were checked offline on seven builds of the game (January 2025
+to 1.005). Not tested under Proton. The DLL finds each place it
+edits by a byte pattern and leaves out what it cannot find, naming it in `End\Mods\NoPopups\NoPopups.log`. On game builds before
+November 2025 it does not find the World Intel gate, so combat assignments' panel and Retry stay hidden there: use `Pak only` on those.
 
 ## How it works
 
@@ -123,14 +134,15 @@ python tools/make_spec.py                         # writes data/generated.json f
 .\tools\Build-NoPopups.ps1 -Mode Install          # the game must be closed
 ```
 
-`-ClassifiedPanel` builds the "Without UE4SS" pak (into `build\<Variant>-Panel`). `python tools/check_build.py <build
+`-ClassifiedPanel` builds the "Pak only" pak (into `build\<Variant>-Panel`). `python tools/check_build.py <build
 root> <variant folder>` checks a built pak's `HubConfig` and `Hub` rows and the VR course calls offline (add
 `--classified-panel` for those). `make_spec.py --vr-calls video` keeps the game's own VR course call instead of
-removing it (check that build with `--vr-video`). And `python tools/make_release.py <version> <build root>` makes the zip from all four builds and `ue4ss/NoPopups`.
+removing it (check that build with `--vr-video`). And `python tools/make_release.py <version> <build root>` makes the zip from all four builds, the DLL and the scripts
+(`--mod-base <folder>` says where the Rebirth mod base is).
 
-The native part builds with `native\Build.ps1` (Visual Studio 2022's C++ tools and CMake, against UE4SS 3.0.1's
-sources; the script's comments list what it needs). `python tools/check_native_patterns.py <ff7rebirth_.exe>` checks
-offline whether each of its edits would be placed on a given game build.
+The DLL builds with `native\Build.ps1` (Visual Studio 2022's C++ tools and our Rebirth mod base with its Lua host, in a folder beside this
+one or given with `-ModBase`). `build\native\patch_test.exe <ff7rebirth_.exe>` makes its edits on a copy of a game EXE in memory and says
+which are on; `python tools/test_repair.py` checks the repair script.
 
 `tools/DataBuilder` is our MIT table reader and writer, copied from the shared copy in our FFVII-Modding repository
 (`Tools/ff7r-databuilder`, commit `ea38b023`).

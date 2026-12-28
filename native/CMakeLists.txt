@@ -1,40 +1,16 @@
 cmake_minimum_required(VERSION 3.22)
-# No Popups native part, built against the installed UE4SS v3.0.1 (c0a8d4c) interface. Use Build.ps1.
-set(TARGET NoPopupsNative)
-project(${TARGET} LANGUAGES CXX)
+# No Popups. Use Build.ps1. MOD_BASE: the Rebirth mod base, compiled into the DLL with its Lua host.
+project(NoPopups LANGUAGES CXX)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+add_subdirectory("${MOD_BASE}" modbase EXCLUDE_FROM_ALL)
+add_subdirectory("${MOD_BASE}/lua" lua EXCLUDE_FROM_ALL)
+add_library(NoPopups SHARED "src/dllmain.cpp")
+target_link_libraries(NoPopups PRIVATE rebirth_lua)
+target_compile_options(NoPopups PRIVATE /W4)
+set_target_properties(NoPopups PROPERTIES OUTPUT_NAME "NoPopups.mod")
+rebirth_relink_helper(NoPopups)   # NoPopups-reLink.dll: reLink starts the mod through it
 
-add_library(${TARGET} SHARED "src/dllmain.cpp")
-target_compile_features(${TARGET} PRIVATE cxx_std_23)
-set_property(TARGET ${TARGET} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
-target_compile_definitions(${TARGET} PRIVATE
-    UE_GAME UE_BUILD_SHIPPING PLATFORM_WINDOWS PLATFORM_MICROSOFT
-    OVERRIDE_PLATFORM_HEADER_NAME=Windows UBT_COMPILED_PLATFORM=Win64
-    UNICODE _UNICODE NOMINMAX)
-if(NOT EXISTS "${INSTALLED_INTERFACE}/UE4SS/include/Mod/CppUserModBase.hpp")
-    message(FATAL_ERROR "The installed c0a8d4c mod interface is required; use Build.ps1")
-endif()
-target_include_directories(${TARGET} BEFORE PRIVATE
-    "${INSTALLED_INTERFACE}/UE4SS/include"
-    "${INSTALLED_INTERFACE}/deps/first/String/include")
-target_include_directories(${TARGET} PRIVATE
-    "${UE4SS_SOURCE}/UE4SS/include"
-    "${UE4SS_SOURCE}/deps/first/LuaMadeSimple/include"
-    "${UE4SS_SOURCE}/deps/first/LuaRaw/include"
-    "${UE4SS_SOURCE}/deps/first/File/include"
-    "${UE4SS_SOURCE}/deps/first/DynamicOutput/include"
-    "${UE4SS_SOURCE}/deps/first/Input/include"
-    "${UE4SS_SOURCE}/deps/first/Helpers/include"
-    "${UE4SS_SOURCE}/deps/first/Function/include"
-    "${UE4SS_SOURCE}/deps/first/Constructs/include"
-    "${UE4SS_SOURCE}/deps/first/ASMHelper/include"
-    "${ZYDIS_SOURCE}/include"
-    "${ZYDIS_SOURCE}/dependencies/zycore/include"
-    "${IMGUI_SOURCE}"
-    "${IMGUI_TEXT_EDIT_SOURCE}"
-    "${UEPSEUDO_SOURCE}/include"
-    "${UEPSEUDO_SOURCE}/generated_include"
-    "${UEPSEUDO_SOURCE}/include/Unreal"
-    "${UEPSEUDO_SOURCE}/include/Unreal/Core")
-target_link_libraries(${TARGET} PRIVATE "${UE4SS_IMPORT_LIB}")
-set_target_properties(${TARGET} PROPERTIES OUTPUT_NAME "main")
-
+# Offline check of the code edits (tests/); not shipped.
+add_executable(patch_test "../tests/patch_test.cpp")
+target_include_directories(patch_test PRIVATE "src" "${MOD_BASE}/src")
+target_link_libraries(patch_test PRIVATE rebirth_mod_base)

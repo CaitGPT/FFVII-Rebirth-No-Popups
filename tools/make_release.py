@@ -1,11 +1,11 @@
-"""Make the release zip from the built paks and the UE4SS part.
+"""Make the release zip from the built paks and the mod's DLL.
 
-    python tools/make_release.py <version> <build root> [--no-panel-builds]
+    python tools/make_release.py <version> <build root> --mod-base <folder> [--no-panel-builds]
 
 Expects Build-NoPopups.ps1 to have built Standard and JunonCompat (and, unless --no-panel-builds, the same with
--ClassifiedPanel), native/Build.ps1 to have built build/native/Release/main.dll (the native part, NoPopupsNative,
-which goes in the "Install" folders only), and build/zip-readme-<version>.txt. Writes build/NoPopups-v<version>.zip and prints its files
-with their SHA-256.
+-ClassifiedPanel for the "Pak only" folders), native/Build.ps1 to have built build/native/NoPopups.mod.dll, and
+build/zip-readme-<version>.txt. The starter, d3d9.dll, comes from the Rebirth mod base as it is there. Writes
+build/NoPopups-v<version>.zip and prints its files with their SHA-256.
 """
 import hashlib
 import os
@@ -14,26 +14,10 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAKS = "End/Content/Paks/~mods"
-UE4SS = "End/Binaries/Win64/ue4ss/Mods/NoPopups"
-NATIVE = "End/Binaries/Win64/ue4ss/Mods/NoPopupsNative"
-NATIVE_DLL = os.path.join(ROOT, "build", "native", "Release", "main.dll")
-# The UE4SS files that ship. The other scripts in ue4ss/NoPopups/Scripts are development work, off by default.
-SCRIPTS = ["main.lua", "game_thread_gate.lua", "boss_start.lua", "repair.lua"]
-SETTINGS = """# No Popups, UE4SS side. 1 turns a switch on, 0 off.
-
-# The region boss fights (Classified Intel) are started from the world intel panel, which the pak hides. This shows
-# the game's hold-to-engage icon over Cloud in a boss's area: hold Y (controller) or the right mouse button to bring
-# the boss out.
-boss_start = 1
-# Write what it does to boss-log.txt beside this file (for bug reports).
-boss_log = 0
-# Earlier versions lost things the game hands out after the "World Intel Complete" notice, which the pak hides: up to
-# 1.0.2 the sanctuaries' summon crystals (summons did not level up) and Cosmo Canyon's chocobo side-quest step, and
-# Junon's Wainwright quest stopped after Belle was caught. This gives such saves what they missed. It checks the save
-# itself, acts about a minute after you load, and does nothing on a save that is not missing anything. What it did goes
-# to repair-log.txt.
-repair = 1
-"""
+MOD = "End/Mods/NoPopups"
+STARTER = "End/Binaries/Win64/d3d9.dll"
+DLL = os.path.join(ROOT, "build", "native", "NoPopups.mod.dll")
+SCRIPTS = ["main.lua", "boss_start.lua", "repair.lua"]   # main.lua writes settings.txt on the first start
 
 
 def pak(build_root, folder, name):
@@ -49,36 +33,39 @@ def main():
     version, build_root = sys.argv[1], sys.argv[2]
     panel = "--no-panel-builds" not in sys.argv
     readme = os.path.join(ROOT, "build", f"zip-readme-{version}.txt")
-    if not os.path.isfile(NATIVE_DLL):
-        sys.exit(f"missing {NATIVE_DLL}: run native/Build.ps1 first")
+    base = sys.argv[sys.argv.index("--mod-base") + 1]
+    starter = next((p for p in (os.path.join(base, "dist", "d3d9.dll"), os.path.join(base, "build", "starter", "d3d9.dll")) if os.path.isfile(p)), None)
+    if not starter:
+        sys.exit(f"no d3d9.dll in {base}: run its Build-Starter.ps1 first")
+    if not os.path.isfile(DLL) or version.encode() not in open(DLL, "rb").read():
+        sys.exit(f"{DLL} is missing or does not say {version}: run native/Build.ps1 first")
     out = os.path.join(ROOT, "build", f"NoPopups-v{version}.zip")
-    entries = []  # (path in zip, source file or None, text)
+    entries = []  # (path in zip, source file)
     installs = [("Install", "Standard", "NoPopups_P", True),
                 ("Install - with Junon Colosseum", "JunonCompat", "NoPopups_JunonCompat_9999_P", True)]
     if panel:
-        installs += [("Without UE4SS", "Standard-Panel", "NoPopups_P", False),
-                     ("Without UE4SS - with Junon Colosseum", "JunonCompat-Panel", "NoPopups_JunonCompat_9999_P", False)]
-    for top, folder, name, with_ue4ss in installs:
+        installs += [("Pak only", "Standard-Panel", "NoPopups_P", False),
+                     ("Pak only - with Junon Colosseum", "JunonCompat-Panel", "NoPopups_JunonCompat_9999_P", False)]
+    for top, folder, name, with_dll in installs:
         for f in pak(build_root, folder, name):
-            entries.append((f"{top}/{PAKS}/{os.path.basename(f)}", f, None))
-        if with_ue4ss:
+            entries.append((f"{top}/{PAKS}/{os.path.basename(f)}", f))
+        entries.append((f"{top}/{PAKS}/{name}.reFramework.json", os.path.join(ROOT, "package", PAKS, name + ".reFramework.json")))   # its name in reLink
+        if with_dll:
             for s in SCRIPTS:
-                entries.append((f"{top}/{UE4SS}/Scripts/{s}", os.path.join(ROOT, "ue4ss", "NoPopups", "Scripts", s), None))
-            entries.append((f"{top}/{UE4SS}/settings.txt", None, SETTINGS))
-            entries.append((f"{top}/{UE4SS}/enabled.txt", None, ""))
-            entries.append((f"{top}/{NATIVE}/dlls/main.dll", NATIVE_DLL, None))
-            entries.append((f"{top}/{NATIVE}/enabled.txt", None, ""))
-    entries.append(("README.txt", readme, None))
-    entries.append(("LICENSE.txt", os.path.join(ROOT, "LICENSE"), None))
+                entries.append((f"{top}/{MOD}/Scripts/{s}", os.path.join(ROOT, "package", MOD, "Scripts", s)))
+            entries.append((f"{top}/{MOD}/NoPopups.mod.dll", DLL))
+            entries.append((f"{top}/{MOD}/NoPopups-reLink.dll", os.path.join(os.path.dirname(DLL), "NoPopups-reLink.dll")))
+            entries.append((f"{top}/{MOD}/reFramework.json", os.path.join(ROOT, "package", MOD, "reFramework.json")))
+            entries.append((f"{top}/{STARTER}", starter))
+    entries.append(("README.txt", readme))
+    entries.append(("LICENSE.txt", os.path.join(ROOT, "LICENSE")))
+    entries.append(("LICENSE-Lua.txt", os.path.join(base, "third_party", "lua", "LICENSE")))   # the Lua in the DLL
 
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for arc, src, text in entries:
-            if src is not None:
-                data = open(src, "rb").read()
-                if arc.endswith((".txt", ".lua")):
-                    data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-            else:
-                data = text.replace("\n", "\r\n").encode("ascii")
+        for arc, src in entries:
+            data = open(src, "rb").read()
+            if arc.endswith((".txt", ".lua")):
+                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
             z.writestr(arc, data)
             print(f"{hashlib.sha256(data).hexdigest()[:12]}  {len(data):>9}  {arc}")
     print(f"wrote {out} ({os.path.getsize(out)} bytes), sha256 {hashlib.sha256(open(out, 'rb').read()).hexdigest()}")

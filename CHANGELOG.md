@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0
+
+- No UE4SS needed any more: one DLL (`End\Mods\NoPopups\NoPopups.mod.dll`) makes the code edits of 1.1.0 and runs the two scripts (region
+  boss start, repair of earlier versions' saves). `End\Binaries\Win64\d3d9.dll` starts it. What the mod does in the game is the same.
+- With reLink 2.1 or later, the mod can be switched off in Options > Mods, from the next start on. Without reLink it starts by itself as before. Its game files
+  (`NoPopups_P`) stay in effect until they are removed.
+- The zip's "Without UE4SS" folders are now called "Pak only"; they are for game builds before November 2025.
+- Updating: the old UE4SS part is switched off by itself and its `settings.txt` is taken over. `settings.txt` is now written on the first
+  start instead of being in the zip.
+- The game's own loading can get stuck, rarely, on a black screen. The mod repairs that fault on game version 1.005 (not in the "Pak only" folders).
+- One log, `NoPopups.log`, in place of `NoPopupsNative.log`.
+- Left out: the development scripts that were off by default (the last version with them is the tag `v1.1.0`).
+
 ## 1.1.0 - 2026-12-09
 
 - New: a native part, `NoPopupsNative` (a UE4SS C++ mod, in the "Install" folders), gives control back as soon as an

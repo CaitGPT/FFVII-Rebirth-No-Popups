@@ -3,8 +3,8 @@
   //
   // Classified Intel, the region bosses (Hub.Type 10, e.g. Jabberwock), is started from the world intel panel:
   // "Engage Enemy" under the objective. No Popups hides that panel (HubConfig_WorldReport_SysOpen's switch). The
-  // UE4SS part (ue4ss/NoPopups, boss_start.lua) gives these fights their own prompt instead. This file is for a
-  // build without UE4SS: the hubs get copies of their config with the switch left off, so the panel, the prompt
+  // mod's DLL (boss_start.lua) gives these fights their own prompt instead. This file is for a
+  // build without the DLL: the hubs get copies of their config with the switch left off, so the panel, the prompt
   // and the completion banner come back, as in 61081b8.
   "tables": [
     {

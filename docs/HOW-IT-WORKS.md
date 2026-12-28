@@ -189,7 +189,7 @@ no save with a Classified Intel open and not yet fought, so the test used a save
 | 1.0.0 (`NoPopups_JunonCompat_9999_P`) | the hub is active (Destination marker on the compass) but no panel and no prompt ([shot](issue-1/with-1.0.0.jpg)) |
 | 1.0.1 (same pak, fixed) | panel and "Engage Enemy" shown ([shot](issue-1/with-fix.jpg)) |
 
-**The first fix (d725ed0, now only in the "Without UE4SS" builds).** The Classified Intel hubs get their own copies of their config (`HubConfig_NoPopups_Classified`,
+**The first fix (d725ed0, now only in the "Pak only" builds, called "Without UE4SS" up to 1.1.0).** The Classified Intel hubs get their own copies of their config (`HubConfig_NoPopups_Classified`,
 `_Demo`, `_Media`, cloned from `HubConfig_WorldReport_SysOpen` and its twins with the switch left off), and the 8
 `Hub` rows point at them. Towers, Phenomenon and Excavation Intel, which share `SysOpen`, keep the switch.
 `Hub` becomes a fourth table the pak replaces; the JunonCompat build starts from Junon Colosseum 1.2.1's `Hub`, which
@@ -259,7 +259,7 @@ A retry without the panel would need native code: find the panel's retry in the 
 
 The owner chose: bosses started by our Lua, Fiend Intel given its panel back.
 
-**Classified Intel: `ue4ss/NoPopups/Scripts/boss_start.lua`.** For each of the six bosses it knows the hub's trigger,
+**Classified Intel: `boss_start.lua`.** For each of the six bosses it knows the hub's trigger,
 its arena (the location volumes named in `DetectorStringArg[1]`) and the flag that opens it (`ActivateStoryFlagID`).
 Twice a second it checks four things:
 
@@ -495,7 +495,7 @@ hides that too, because it is part of the same display. We spent a day trying to
    you are in from the enemy on screen (the `ResearchTarget` table joins an enemy's book ID to its world report, 42
    of 42, with no clashes), and watching the flags so the boxes tick during the fight as they do in the base game.
 
-   It works, and it is in this repository under `ue4ss/`, switched off in `settings.txt`. We did not ship it on,
+   It works, and it is in this repository's tag `v1.1.0` under `ue4ss/`, switched off in `settings.txt`. We did not ship it on,
    because it means asking players to install UE4SS for a panel the game already knows how to draw, and because a
    redrawn checklist is a copy of the game's, not the game's.
 
@@ -520,3 +520,18 @@ The release removes the popups and loses the in-fight checklist. The objectives 
   `/Script/EndGame.EndUserWidget:AddToViewportEx` / `AddToPlayerScreenEx` at mod load registered fine, then crashed
   the game at start-up on every launch (seven launches). With the hooks off it loaded normally. The table change made
   the script unnecessary, so the mod has no Lua.
+
+## Without UE4SS (1.2.0)
+
+Up to 1.1.0 the part beside the pak was two UE4SS mods: a native one with the code edits, and Lua scripts. 1.2.0 is one DLL on our Rebirth
+mod base:
+
+- `native/src/patches.hpp` has the same edits at the same places. The places are looked for in the EXE file on disk, and an edit is only
+  written where the running code still equals the file, so another mod's change there is left alone.
+- The victory pose check needs the number of the name `btsc_World_MAI_Talk`. 1.1.0 looked for it once a second until the game had made it;
+  1.2.0 asks the game to make it, which gives the same number.
+- `boss_start.lua` and `repair.lua` are unchanged. The mod base's Lua host runs them on the game's thread, once per frame, so the gate that
+  held back their first call to the game is gone; they start 15 seconds after the first frame.
+
+`tests/patch_test.cpp` makes the edits on a copy of an EXE in memory, checks the bytes, and runs the victory pose check with an Intel and an
+ordinary territory and with either state of the processor flag it has to keep.

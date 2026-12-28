@@ -1,9 +1,9 @@
 {
-  // No Popups: Fiend Intel keeps the game's own panel (built only with -ClassifiedPanel, the "Without UE4SS" build).
+  // No Popups: Fiend Intel keeps the game's own panel (built only with -ClassifiedPanel, the "Pak only" build).
   //
   // Fiend Intel (combat assignments, Hub.Type 3) is retried from the world intel panel ("Retry" under the checklist).
   // The main build hides the completion notice for these hubs and the native part (NoPopupsNative, WorldIntelGate)
-  // brings the panel back. A build without UE4SS has no native part, so these hubs get copies of their config with
+  // brings the panel back. A build without the DLL has none of its code edits, so these hubs get copies of their config with
   // the notice switch left off: panel, checklist, Retry and the completion banner come back, as in 1.0.1-1.0.4.
   "tables": [
     {

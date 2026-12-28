@@ -13,7 +13,7 @@ param(
     [switch]$WithTips,
     # Give Classified Intel (the region bosses) and Fiend Intel the game's own panel back (data\classified-panel.json,
     # data\fiend-panel.json), for a build
-    # without the UE4SS part, which otherwise starts those fights. Built into its own folder (build\<Variant>-Panel).
+    # without the DLL, which otherwise starts those fights. Built into its own folder (build\<Variant>-Panel).
     [switch]$ClassifiedPanel,
     # Machine paths, JSON (default tools\build-config.local.json; see build-config.example.json).
     [string]$ConfigPath = $null

@@ -1,4 +1,4 @@
-"""Offline checks of ue4ss/NoPopups/Scripts/repair.lua with a mocked game.
+"""Offline checks of package/End/Mods/NoPopups/Scripts/repair.lua with a mocked game.
 
     pip install lupa
     python tools/test_repair.py [repair.lua]
@@ -6,7 +6,7 @@
 import sys
 from lupa import LuaRuntime
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else str(__import__("pathlib").Path(__file__).resolve().parent.parent / "ue4ss" / "NoPopups" / "Scripts" / "repair.lua")
+SRC = sys.argv[1] if len(sys.argv) > 1 else str(__import__("pathlib").Path(__file__).resolve().parent.parent / "package/End/Mods/NoPopups/Scripts" / "repair.lua")
 
 MOCK = r"""
 flags, inv, sent, set_calls, now, reads, traces = {}, {}, {}, {}, 0, 0, {}

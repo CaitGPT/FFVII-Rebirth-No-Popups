@@ -5,7 +5,7 @@
 Exports HubConfig and Hub from the variant's Base (the tables it started from) and Staging (what it packed) with
 DataBuilder, then checks:
   - the 13 world intel configs have the notice switch on, and no other config changed;
-  - Fiend Intel: with --classified-panel (the build without UE4SS), the copies exist, equal their source config
+  - Fiend Intel: with --classified-panel (the "Pak only" build), the copies exist, equal their source config
     except the switch (off), and every Hub.Type 3 row points at the copy matching its own config (plain, _Demo,
     _Media); otherwise (since 1.1.0, the native part hides the banner) every Hub.Type 3 row keeps its own config;
   - the chocobo capture copies (1.0.4) exist the same way, and the Junon, Cosmo Canyon and Nibelheim capture hubs point

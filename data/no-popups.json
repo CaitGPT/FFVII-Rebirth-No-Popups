@@ -27,7 +27,7 @@
         { "name": "HubConfig_WorldReport_moogleShop_Demo", "set": { "DisableWorldReportNotify": "1" } },
         // 1.1.0: Fiend Intel (combat assignments, Hub.Type 3) is no longer given its own config: the native part
         // (NoPopupsNative, WorldIntelGate) brings back the top-left panel with its checklist and Retry while the
-        // completion banner stays off. The "Without UE4SS" build keeps the 1.0.1 copies (data/fiend-panel.json).
+        // completion banner stays off. The "Pak only" build keeps the 1.0.1 copies (data/fiend-panel.json).
         // 1.0.4: the chocobo captures of Junon, Cosmo Canyon and Nibelheim (Chocobo Intel, Hub.Type 1 with a capture
         // point) share HubConfig_WorldNormal too. The game finishes a capture after the "World Intel Complete" notice:
         // Junon's side quest 07 (Wainwright, Belle) waits for the hub's completion trigger and then for the end of the
